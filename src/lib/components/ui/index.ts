@@ -7,5 +7,7 @@ export { default as Panel } from './Panel.svelte';
 export { default as SegmentedControl } from './SegmentedControl.svelte';
 export { default as StatusBadge } from './StatusBadge.svelte';
 export { default as ThemeToggle } from './ThemeToggle.svelte';
+export * as Dialog from './dialog';
 export * as Tabs from './tabs';
 export * as Pagination from './pagination';
+export * as Select from './select';

@@ -1,9 +1,11 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { navigating } from '$app/state';
 	import type { Pathname, PathnameWithSearchOrHash } from '$app/types';
 	import { Button, DataTable, Input, Pagination, Panel, StatusBadge } from '$lib/components/ui';
 	import InitialsAvatar from '$lib/components/ui/InitialsAvatar.svelte';
+	import type { UserRole, UserStatus } from '$lib/users/types';
 	import * as m from '$lib/paraglide/messages.js';
 	import PencilLine from 'lucide-svelte/icons/pencil-line';
 	import Search from 'lucide-svelte/icons/search';
@@ -15,50 +17,44 @@
 	import Users from 'lucide-svelte/icons/users';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import type { PageProps } from './$types';
-	import type { UserFilter, UserRole, UserStatus } from './+page';
+	import AddUserDialog from './_components/AddUserDialog.svelte';
 
 	type StatusTone = 'success' | 'warning' | 'danger';
 
 	let { data }: PageProps = $props();
-
-	let filterOptions = $derived([
-		{ label: m.users_filter_all(), value: 'all' as UserFilter },
-		{ label: m.users_filter_active(), value: 'active' as UserFilter },
-		{ label: m.users_filter_pending(), value: 'pending' as UserFilter },
-		{ label: m.users_filter_disabled(), value: 'disabled' as UserFilter },
-		{ label: m.users_filter_admins(), value: 'admins' as UserFilter }
-	]);
+	const usersPath = resolve('/users');
 
 	let summaryCards = $derived([
 		{
 			label: m.users_summary_total(),
 			caption: m.users_summary_total_caption(),
-			value: data.summary.totalMembers.toString(),
+			value: data.meta.total.toString(),
 			icon: Users,
 			accent: 'text-brand'
 		},
 		{
-			label: m.users_summary_admins(),
-			caption: m.users_summary_admins_caption(),
-			value: data.summary.adminCount.toString(),
+			label: m.users_summary_visible(),
+			caption: m.users_summary_visible_caption(),
+			value: data.items.length.toString(),
 			icon: UserCog,
 			accent: 'text-orange-500 dark:text-orange-300'
 		},
 		{
-			label: m.users_summary_pending(),
-			caption: m.users_summary_pending_caption(),
-			value: data.summary.pendingCount.toString(),
+			label: m.users_summary_page(),
+			caption: m.users_summary_page_caption(),
+			value: data.meta.page.toString(),
 			icon: UserPlus,
 			accent: 'text-orange-500 dark:text-orange-300'
 		},
 		{
-			label: m.users_summary_disabled(),
-			caption: m.users_summary_disabled_caption(),
-			value: data.summary.disabledCount.toString(),
+			label: m.users_summary_pages(),
+			caption: m.users_summary_pages_caption(),
+			value: data.meta.total_pages.toString(),
 			icon: UserX,
 			accent: 'text-red-500 dark:text-red-400'
 		}
 	]);
+	let isLoading = $derived(navigating.to?.url.pathname === usersPath);
 
 	function getRoleLabel(role: UserRole) {
 		switch (role) {
@@ -66,33 +62,35 @@
 				return m.users_role_admin();
 			case 'employee':
 				return m.users_role_employee();
+			default:
+				return role;
 		}
 	}
 
 	function getStatusLabel(status: UserStatus) {
 		switch (status) {
-			case 'active':
+			case 'Active':
 				return m.users_status_active();
-			case 'pending':
-				return m.users_status_pending();
-			case 'disabled':
-				return m.users_status_disabled();
+			case 'Inactive':
+				return m.users_status_inactive();
+			case 'Suspended':
+				return m.users_status_suspended();
 		}
 	}
 
 	function getStatusTone(status: UserStatus): StatusTone {
 		switch (status) {
-			case 'active':
+			case 'Active':
 				return 'success';
-			case 'pending':
+			case 'Inactive':
 				return 'warning';
-			case 'disabled':
+			case 'Suspended':
 				return 'danger';
 		}
 	}
 
 	function clearFilters() {
-		void updateQuery({ search: '', filter: 'all', page: 1 });
+		void updateQuery({ search: '', page: 1 });
 	}
 
 	let debounceTimeout: ReturnType<typeof setTimeout>;
@@ -107,18 +105,13 @@
 		}, 400);
 	}
 
-	async function updateQuery(next: { search?: string; filter?: UserFilter; page?: number }) {
+	async function updateQuery(next: { search?: string; page?: number }) {
 		const params = new SvelteURLSearchParams();
 		const search = next.search !== undefined ? next.search : data.query.search;
-		const filter = next.filter ?? data.query.filter;
 		const page = next.page ?? data.meta.page;
 
 		if (search) {
 			params.set('search', search);
-		}
-
-		if (filter !== 'all') {
-			params.set('filter', filter);
 		}
 
 		if (page > 1) {
@@ -131,8 +124,7 @@
 		await goto(resolve(target), {
 			replaceState: true,
 			keepFocus: true,
-			noScroll: true,
-			invalidateAll: true
+			noScroll: true
 		});
 	}
 
@@ -171,10 +163,7 @@
 			<p class="mt-2 max-w-2xl font-medium text-content-muted">{m.users_subtitle()}</p>
 		</div>
 
-		<Button class="self-start lg:self-auto">
-			<UserPlus size={18} strokeWidth={2.5} />
-			{m.users_primary_cta()}
-		</Button>
+		<AddUserDialog />
 	</header>
 
 	<section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -202,7 +191,7 @@
 		{/each}
 	</section>
 
-	<Panel padding="none" class="overflow-hidden">
+	<Panel padding="none" class="overflow-hidden" aria-busy={isLoading}>
 		<div
 			class="flex flex-col gap-4 border-b border-black/5 px-6 py-6 lg:flex-row lg:items-center lg:justify-between dark:border-white/10"
 		>
@@ -227,28 +216,49 @@
 							value={data.query.search}
 							oninput={handleSearchInput}
 							placeholder={m.users_search_placeholder()}
+							disabled={isLoading}
 							class="pl-11"
 						/>
 					{/key}
 				</div>
-
-				<div
-					class="inline-flex w-full items-center gap-1 rounded-2xl border border-black/5 bg-black/5 p-1 backdrop-blur-2xl md:w-auto dark:border-white/10 dark:bg-white/5"
-				>
-					{#each filterOptions as option (option.value)}
-						<button
-							type="button"
-							class={`inline-flex min-h-10 min-w-0 flex-1 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold tracking-tight transition-all duration-500 outline-none sm:flex-none ${option.value === data.query.filter ? 'bg-white text-brand shadow-lg shadow-black/5 dark:bg-white/10 dark:text-white' : 'text-content-muted hover:text-content'}`}
-							onclick={() => void updateQuery({ filter: option.value, page: 1 })}
-						>
-							{option.label}
-						</button>
-					{/each}
-				</div>
 			</div>
 		</div>
 
-		{#if data.items.length > 0}
+		{#if isLoading}
+			<div
+				role="status"
+				aria-live="polite"
+				class="flex items-center gap-3 border-b border-black/5 px-6 py-4 text-sm font-semibold text-content-muted dark:border-white/10"
+			>
+				<div class="h-2.5 w-2.5 animate-pulse rounded-full bg-brand"></div>
+				{m.users_loading()}
+			</div>
+		{/if}
+
+		{#if data.error}
+			<div
+				role="alert"
+				class="flex flex-col items-center justify-center gap-4 px-6 py-16 text-center"
+			>
+				<div
+					class="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-[2rem] bg-red-500/10 text-red-500 dark:bg-red-500/15 dark:text-red-300"
+				>
+					<UserX size={30} strokeWidth={2.4} />
+				</div>
+				<div class="space-y-2">
+					<h3 class="text-xl font-extrabold tracking-tight text-content">
+						{m.users_error_title()}
+					</h3>
+					<p class="max-w-md text-sm font-medium text-content-muted">
+						{m.users_error_subtitle()}
+					</p>
+				</div>
+
+				<Button variant="secondary" onclick={() => void invalidateAll()} disabled={isLoading}>
+					{m.users_action_retry()}
+				</Button>
+			</div>
+		{:else if data.items.length > 0}
 			<DataTable
 				rows={data.items}
 				rowKey="id"
@@ -277,7 +287,7 @@
 									tone={user.role_code === 'admin' ? 'brand' : 'surface'}
 									class="relative"
 								>
-									{#if user.status === 'active'}
+									{#if user.status === 'Active'}
 										<div
 											class="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-zinc-900"
 										></div>
@@ -330,7 +340,7 @@
 									<PencilLine size={16} strokeWidth={2.25} />
 								</Button>
 
-								{#if user.status === 'disabled'}
+								{#if user.status === 'Inactive' || user.status === 'Suspended'}
 									<Button
 										variant="ghost"
 										class="h-9 w-9 rounded-xl p-0 text-content-soft hover:bg-emerald-500/10 hover:text-emerald-500"
@@ -338,7 +348,7 @@
 									>
 										<UserCheck size={16} strokeWidth={2.25} />
 									</Button>
-								{:else if user.status === 'active'}
+								{:else if user.status === 'Active'}
 									<Button
 										variant="ghost"
 										class="h-9 w-9 rounded-xl p-0 text-content-soft hover:bg-red-500/10 hover:text-red-500"
@@ -414,7 +424,11 @@
 				</Pagination.Root>
 			</div>
 		{:else}
-			<div class="flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+			<div
+				role="status"
+				aria-live="polite"
+				class="flex flex-col items-center justify-center gap-4 px-6 py-16 text-center"
+			>
 				<div
 					class="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-[2rem] bg-black/5 text-zinc-400 dark:bg-white/5 dark:text-zinc-500"
 				>
