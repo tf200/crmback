@@ -1,0 +1,300 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+:root {
+	color-scheme: light;
+
+	/* Typography */
+	--app-font-sans: 'SF Pro Display', 'SF Pro Text', ui-sans-serif, system-ui, sans-serif;
+	--app-tracking-tight: -0.025em;
+	--app-tracking-kicker: 0.2em;
+
+	/* Layout + sizing */
+	--app-radius-panel-lg: 2.5rem;
+	--app-radius-panel-md: 2rem;
+	--app-radius-interactive: 1rem;
+	--app-radius-pill: 999px;
+	--app-container-page: 90rem;
+	--app-container-content: 72rem;
+	--app-space-section: clamp(1.5rem, 1rem + 2vw, 3rem);
+	--app-space-stack: clamp(1rem, 0.75rem + 1vw, 1.75rem);
+
+	/* Motion */
+	--app-motion-fast: 180ms;
+	--app-motion-normal: 320ms;
+	--app-motion-slow: 500ms;
+	--app-ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+	--app-ease-snappy: cubic-bezier(0.2, 0.9, 0.2, 1);
+	--app-scale-press: 0.95;
+
+	/* Light theme */
+	--app-color-brand: #ff3b30;
+	--app-color-accent: #ff9500;
+	--app-color-bg: #f2f2f7;
+	--app-color-bg-elevated: #ffffff;
+	--app-color-surface: rgb(255 255 255 / 0.7);
+	--app-color-surface-strong: rgb(255 255 255 / 0.86);
+	--app-color-surface-soft: rgb(255 255 255 / 0.52);
+	--app-color-border-subtle: rgb(0 0 0 / 0.05);
+	--app-color-border-strong: rgb(0 0 0 / 0.1);
+	--app-color-text: #111827;
+	--app-color-text-muted: rgb(17 24 39 / 0.72);
+	--app-color-text-soft: rgb(17 24 39 / 0.48);
+	--app-color-success: #30d158;
+	--app-color-warning: #ff9f0a;
+	--app-color-danger: #ff3b30;
+	--app-color-info: #0a84ff;
+	--app-color-overlay: rgb(255 255 255 / 0.4);
+	--app-color-red-ambient: rgb(220 38 38 / 0.2);
+	--app-color-orange-ambient: rgb(249 115 22 / 0.1);
+
+	/* Shadows */
+	--app-shadow-glass: 0 20px 40px rgb(15 23 42 / 0.08), 0 2px 10px rgb(255 255 255 / 0.35) inset;
+	--app-shadow-glass-strong:
+		0 25px 60px rgb(15 23 42 / 0.12), 0 2px 14px rgb(255 255 255 / 0.45) inset;
+	--app-shadow-brand-glow: 0 0 24px rgb(255 59 48 / 0.32);
+	--app-shadow-accent-glow: 0 0 24px rgb(255 149 0 / 0.28);
+	--app-shadow-focus: 0 0 0 4px rgb(255 59 48 / 0.22);
+}
+
+:root.dark,
+.dark,
+[data-theme='dark'] {
+	color-scheme: dark;
+	--app-color-brand: #ff453a;
+	--app-color-accent: #ff9f0a;
+	--app-color-bg: #000000;
+	--app-color-bg-elevated: #09090b;
+	--app-color-surface: rgb(39 39 42 / 0.5);
+	--app-color-surface-strong: rgb(39 39 42 / 0.72);
+	--app-color-surface-soft: rgb(63 63 70 / 0.36);
+	--app-color-border-subtle: rgb(255 255 255 / 0.1);
+	--app-color-border-strong: rgb(255 255 255 / 0.18);
+	--app-color-text: rgb(250 250 250 / 0.96);
+	--app-color-text-muted: rgb(250 250 250 / 0.72);
+	--app-color-text-soft: rgb(250 250 250 / 0.5);
+	--app-color-success: #32d74b;
+	--app-color-warning: #ff9f0a;
+	--app-color-danger: #ff453a;
+	--app-color-info: #64d2ff;
+	--app-color-overlay: rgb(24 24 27 / 0.46);
+	--app-color-red-ambient: rgb(220 38 38 / 0.15);
+	--app-color-orange-ambient: rgb(249 115 22 / 0.12);
+	--app-shadow-glass: 0 25px 60px rgb(0 0 0 / 0.4), 0 1px 0 rgb(255 255 255 / 0.04) inset;
+	--app-shadow-glass-strong: 0 30px 80px rgb(0 0 0 / 0.5), 0 1px 0 rgb(255 255 255 / 0.08) inset;
+	--app-shadow-brand-glow: 0 0 28px rgb(255 69 58 / 0.42);
+	--app-shadow-accent-glow: 0 0 24px rgb(255 159 10 / 0.35);
+	--app-shadow-focus: 0 0 0 4px rgb(255 69 58 / 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(.light):not([data-theme='light']) {
+		color-scheme: dark;
+		--app-color-brand: #ff453a;
+		--app-color-accent: #ff9f0a;
+		--app-color-bg: #000000;
+		--app-color-bg-elevated: #09090b;
+		--app-color-surface: rgb(39 39 42 / 0.5);
+		--app-color-surface-strong: rgb(39 39 42 / 0.72);
+		--app-color-surface-soft: rgb(63 63 70 / 0.36);
+		--app-color-border-subtle: rgb(255 255 255 / 0.1);
+		--app-color-border-strong: rgb(255 255 255 / 0.18);
+		--app-color-text: rgb(250 250 250 / 0.96);
+		--app-color-text-muted: rgb(250 250 250 / 0.72);
+		--app-color-text-soft: rgb(250 250 250 / 0.5);
+		--app-color-success: #32d74b;
+		--app-color-warning: #ff9f0a;
+		--app-color-danger: #ff453a;
+		--app-color-info: #64d2ff;
+		--app-color-overlay: rgb(24 24 27 / 0.46);
+		--app-color-red-ambient: rgb(220 38 38 / 0.15);
+		--app-color-orange-ambient: rgb(249 115 22 / 0.12);
+		--app-shadow-glass: 0 25px 60px rgb(0 0 0 / 0.4), 0 1px 0 rgb(255 255 255 / 0.04) inset;
+		--app-shadow-glass-strong: 0 30px 80px rgb(0 0 0 / 0.5), 0 1px 0 rgb(255 255 255 / 0.08) inset;
+		--app-shadow-brand-glow: 0 0 28px rgb(255 69 58 / 0.42);
+		--app-shadow-accent-glow: 0 0 24px rgb(255 159 10 / 0.35);
+		--app-shadow-focus: 0 0 0 4px rgb(255 69 58 / 0.28);
+	}
+}
+
+@theme inline {
+	--font-sans: var(--app-font-sans);
+
+	--color-brand: var(--app-color-brand);
+	--color-accent: var(--app-color-accent);
+	--color-background: var(--app-color-bg);
+	--color-background-elevated: var(--app-color-bg-elevated);
+	--color-surface: var(--app-color-surface);
+	--color-surface-strong: var(--app-color-surface-strong);
+	--color-surface-soft: var(--app-color-surface-soft);
+	--color-border-subtle: var(--app-color-border-subtle);
+	--color-border-strong: var(--app-color-border-strong);
+	--color-content: var(--app-color-text);
+	--color-content-muted: var(--app-color-text-muted);
+	--color-content-soft: var(--app-color-text-soft);
+	--color-success: var(--app-color-success);
+	--color-warning: var(--app-color-warning);
+	--color-danger: var(--app-color-danger);
+	--color-info: var(--app-color-info);
+	--color-overlay: var(--app-color-overlay);
+	--color-red-ambient: var(--app-color-red-ambient);
+	--color-orange-ambient: var(--app-color-orange-ambient);
+
+	--radius-panel-lg: var(--app-radius-panel-lg);
+	--radius-panel-md: var(--app-radius-panel-md);
+	--radius-interactive: var(--app-radius-interactive);
+	--radius-pill: var(--app-radius-pill);
+
+	--shadow-glass: var(--app-shadow-glass);
+	--shadow-glass-strong: var(--app-shadow-glass-strong);
+	--shadow-brand-glow: var(--app-shadow-brand-glow);
+	--shadow-accent-glow: var(--app-shadow-accent-glow);
+	--shadow-focus: var(--app-shadow-focus);
+
+	--ease-fluid: var(--app-ease-fluid);
+	--ease-snappy: var(--app-ease-snappy);
+
+	--text-kicker: 0.625rem;
+	--text-kicker--line-height: 1rem;
+	--text-body: 0.9375rem;
+	--text-body--line-height: 1.5rem;
+	--text-title: clamp(2rem, 1.4rem + 2vw, 3.25rem);
+	--text-title--line-height: 1;
+
+	--animate-fade-in-up: fade-in-up var(--app-motion-normal) var(--app-ease-fluid);
+	--animate-glass-pulse: glass-pulse var(--app-motion-slow) var(--app-ease-fluid) both;
+
+	@keyframes fade-in-up {
+		from {
+			opacity: 0;
+			transform: translateY(0.75rem);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes glass-pulse {
+		0%,
+		100% {
+			box-shadow: var(--app-shadow-glass);
+		}
+
+		50% {
+			box-shadow: var(--app-shadow-glass), var(--app-shadow-brand-glow);
+		}
+	}
+}
+
+@layer base {
+	html {
+		background-color: var(--app-color-bg);
+		color: var(--app-color-text);
+		font-family: var(--app-font-sans);
+	}
+
+	body {
+		min-height: 100vh;
+		background-color: var(--app-color-bg);
+		color: var(--app-color-text);
+		font-family: var(--app-font-sans);
+		text-rendering: optimizeLegibility;
+		font-feature-settings: 'kern' 1;
+		transition:
+			background-color var(--app-motion-slow) var(--app-ease-fluid),
+			color var(--app-motion-normal) var(--app-ease-fluid);
+	}
+
+	::selection {
+		background-color: color-mix(in srgb, var(--app-color-brand) 22%, transparent);
+		color: var(--app-color-text);
+	}
+
+	*:focus-visible {
+		outline: none;
+		box-shadow: var(--app-shadow-focus);
+	}
+
+	a {
+		transition:
+			color var(--app-motion-fast) var(--app-ease-fluid),
+			opacity var(--app-motion-fast) var(--app-ease-fluid);
+	}
+
+	button,
+	[role='button'] {
+		transition:
+			transform var(--app-motion-fast) var(--app-ease-snappy),
+			background-color var(--app-motion-fast) var(--app-ease-fluid),
+			border-color var(--app-motion-fast) var(--app-ease-fluid),
+			box-shadow var(--app-motion-fast) var(--app-ease-fluid),
+			opacity var(--app-motion-fast) var(--app-ease-fluid);
+	}
+}
+
+@layer components {
+	.glass-panel {
+		background-color: var(--app-color-surface);
+		backdrop-filter: blur(40px);
+		-webkit-backdrop-filter: blur(40px);
+		border: 1px solid var(--app-color-border-subtle);
+		border-radius: var(--app-radius-panel-lg);
+		box-shadow: var(--app-shadow-glass);
+	}
+
+	.glass-panel-strong {
+		background-color: var(--app-color-surface-strong);
+		backdrop-filter: blur(40px);
+		-webkit-backdrop-filter: blur(40px);
+		border: 1px solid var(--app-color-border-strong);
+		border-radius: var(--app-radius-panel-lg);
+		box-shadow: var(--app-shadow-glass-strong);
+	}
+
+	.glass-pill {
+		background-color: var(--app-color-surface-soft);
+		backdrop-filter: blur(24px);
+		-webkit-backdrop-filter: blur(24px);
+		border: 1px solid var(--app-color-border-subtle);
+		border-radius: var(--app-radius-pill);
+	}
+
+	.glass-button {
+		border-radius: var(--app-radius-interactive);
+		transition:
+			transform var(--app-motion-fast) var(--app-ease-snappy),
+			background-color var(--app-motion-fast) var(--app-ease-fluid),
+			box-shadow var(--app-motion-fast) var(--app-ease-fluid);
+	}
+
+	.glass-button:active {
+		transform: scale(var(--app-scale-press));
+	}
+
+	.page-shell {
+		width: min(100% - 2rem, var(--app-container-page));
+		margin-inline: auto;
+	}
+
+	.content-shell {
+		width: min(100%, var(--app-container-content));
+		margin-inline: auto;
+	}
+
+	.ui-kicker {
+		font-size: 0.625rem;
+		font-weight: 700;
+		line-height: 1rem;
+		letter-spacing: var(--app-tracking-kicker);
+		text-transform: uppercase;
+	}
+
+	.ui-title {
+		font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: var(--app-tracking-tight);
+	}
+}
